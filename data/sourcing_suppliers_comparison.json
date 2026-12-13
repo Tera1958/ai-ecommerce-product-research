@@ -1,0 +1,33 @@
+{
+  "supplier_1": {
+    "company": "南宫尚全优毛毡有限公司",
+    "offerUrl": "https://detail.1688.com/offer/760202901947.html",
+    "years": 11,
+    "moq": 1,
+    "priceRangeCNY": "¥22.50-47.00",
+    "sold": "4500+",
+    "fulfillmentRate": "96%",
+    "positiveRating": "98.9%",
+    "repeatRate": "48%",
+    "shipFrom": "广东深圳"
+  },
+  "supplier_2": {
+    "company": "南宫市创实纺织品有限公司",
+    "offerUrl": "https://detail.1688.com/offer/1060497186431.html",
+    "years": 2,
+    "moq": 2,
+    "priceCNY": "¥38.10",
+    "sold": "200+",
+    "tier": "四星供应链",
+    "qualityPassRate": "100%",
+    "fulfillmentRate": "94.9%",
+    "repeatRate": "55.7%",
+    "services": [
+      "多色定制",
+      "贴标签(1个起)",
+      "统一包装",
+      "密文代发"
+    ],
+    "shipFrom": "广东深圳"
+  }
+}
