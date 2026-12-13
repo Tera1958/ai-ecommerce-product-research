@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# 临时与中间文件
+*.tmp
+*.log
+ppt_work/
+sealeap-amazon-skills/
