@@ -6,7 +6,7 @@
 - 数据采集时间：2026 年 11 月（单页截面数据）
 - 报告定稿：见 [`report/`](report/)（PDF / Word）与 Markdown 版 [`docs/report.md`](docs/report.md)
 - 答辩 PPT：[飞书幻灯片](https://feishu.doubao.com/slides/Y8XEsoOKolszxldYLNtcsDsVnrc)（链接可能需要访问权限）
-- 交互页面：[宠物碗出海 · AI Agent 工作流全景](html/pet-agent-workflow.html)（独立单页，需联网加载 CDN）
+- 交互页面：[宠物碗出海 · AI Agent 工作流全景](html/pet-agent-workflow.html)（独立单页，需联网加载 CDN）｜[在线演示](https://tera1958.github.io/ai-ecommerce-product-research/html/pet-agent-workflow.html)
 
 ## 一句话结论
 
@@ -54,7 +54,7 @@
 
 ## 交互页面
 
-[`html/pet-agent-workflow.html`](html/pet-agent-workflow.html) 是在另一个讨论中生成的单页可视化《宠物碗出海 · AI Agent 工作流全景》，用 Tailwind + ECharts 展示场景设定、数据层、Agent 流水线、选品漏斗与交互测算等模块。它是独立前端页面（样式与图表库走公网 CDN，需联网打开）；其中经济模型、策略验证等模块属于交互演示，**不代表**本报告基于真实开店数据得到的结论。本项目的数据口径与结论以 [`docs/report.md`](docs/report.md) 和 `report/` 定稿为准。
+[`html/pet-agent-workflow.html`](html/pet-agent-workflow.html)（[在线演示](https://tera1958.github.io/ai-ecommerce-product-research/html/pet-agent-workflow.html)）是在另一个讨论中生成的单页可视化《宠物碗出海 · AI Agent 工作流全景》，用 Tailwind + ECharts 展示场景设定、数据层、Agent 流水线、选品漏斗与交互测算等模块。它是独立前端页面（样式与图表库走公网 CDN，需联网打开）；其中经济模型、策略验证等模块属于交互演示，**不代表**本报告基于真实开店数据得到的结论。本项目的数据口径与结论以 [`docs/report.md`](docs/report.md) 和 `report/` 定稿为准。
 
 ## 如何复现
 
