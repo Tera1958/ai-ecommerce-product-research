@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>宠物碗出海 · AI Agent 工作流全景</title>
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" />
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+<script src="https://fastly.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+:root{
+  --bg:#050816; --bg2:#080d22; --line:rgba(148,163,184,.14);
+  --cyan:#22d3ee; --violet:#8b5cf6; --pink:#f472b6; --green:#34d399; --amber:#fbbf24;
+  --txt:#e2e8f0; --sub:#94a3b8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;overflow-x:hidden}
+.num{font-family:'Space Grotesk','Noto Sans SC',sans-serif;font-variant-numeric:tabular-nums}
+section{scroll-margin-top:76px}
+::selection{background:rgba(34,211,238,.3)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#070b1a}
+::-webkit-scrollbar-thumb{background:#1e293b;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:#334155}
+
+/* ---------- 背景层 ---------- */
+.bg-grid{position:fixed;inset:0;z-index:-3;background-image:
+  linear-gradient(rgba(148,163,184,.055) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(148,163,184,.055) 1px,transparent 1px);
+  background-size:46px 46px;mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 40%,transparent 100%)}
+.blob{position:fixed;border-radius:50%;filter:blur(110px);z-index:-2;opacity:.32;pointer-events:none}
+.blob.b1{width:520px;height:520px;background:#0e7490;top:-160px;left:-120px;animation:drift 18s ease-in-out infinite alternate}
+.blob.b2{width:560px;height:560px;background:#5b21b6;top:10%;right:-180px;animation:drift 22s ease-in-out infinite alternate-reverse}
+.blob.b3{width:420px;height:420px;background:#9d174d;bottom:-160px;left:30%;opacity:.22;animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,50px) scale(1.12)}}
+
+/* ---------- 通用组件 ---------- */
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.14em;color:#7dd3fc;border:1px solid rgba(125,211,252,.25);background:rgba(14,116,144,.12);padding:5px 12px;border-radius:999px;text-transform:uppercase}
+.btn-primary{position:relative;display:inline-flex;align-items:center;gap:10px;padding:13px 26px;border-radius:12px;font-weight:700;font-size:15px;color:#04121a;background:linear-gradient(100deg,#22d3ee,#818cf8 55%,#c084fc);border:none;cursor:pointer;transition:.25s;box-shadow:0 8px 30px rgba(34,211,238,.28);overflow:hidden}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(129,140,248,.42)}
+.btn-primary:disabled{opacity:.6;cursor:wait;transform:none}
+.btn-ghost{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;font-weight:500;font-size:14px;color:#cbd5e1;border:1px solid rgba(148,163,184,.28);background:rgba(255,255,255,.03);cursor:pointer;transition:.25s}
+.btn-ghost:hover{border-color:rgba(34,211,238,.5);color:#a5f3fc;background:rgba(34,211,238,.07)}
+.grad-text{background:linear-gradient(100deg:#67e8f9 0%,#a5b4fc 45%,#f0abfc 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec-head{margin-bottom:38px}
+.sec-kicker{font-size:12px;letter-spacing:.28em;color:#67e8f9;font-weight:600;text-transform:uppercase;margin-bottom:12px}
+.sec-title{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.25;margin:0 0 12px}
+.sec-sub{color:var(--sub);font-size:15px;line-height:1.8;max-width:760px;margin:0}
+
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}.d5{transition-delay:.4s}
+
+/* ---------- 导航 ---------- */
+nav.top{position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(148,163,184,.1);background:rgba(5,8,22,.78);backdrop-filter:blur(16px)}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 24px;height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}
+.logo-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#06b6d4,#7c3aed);display:grid;place-items:center;box-shadow:0 4px 16px rgba(124,58,237,.4)}
+.nav-links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:13px;color:#94a3b8;text-decoration:none;padding:7px 12px;border-radius:8px;white-space:nowrap;transition:.2s}
+.nav-links a:hover{color:#e0f2fe;background:rgba(34,211,238,.08)}
+.nav-badge{font-size:11px;color:#67e8f9;border:1px solid rgba(103,232,249,.3);padding:4px 10px;border-radius:999px;white-space:nowrap}
+@media(max-width:860px){.nav-links{display:none}}
+
+/* ---------- Hero ---------- */
+.hero{padding:84px 0 60px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:54px;align-items:center}
+@media(max-width:960px){.hero-grid{grid-template-columns:1fr;gap:40px}}
+.hero h1{font-size:clamp(32px,5vw,54px);font-weight:900;line-height:1.16;margin:20px 0 18px;letter-spacing:-.01em}
+.hero p.lead{color:#aab7cf;font-size:16.5px;line-height:1.9;max-width:560px;margin:0 0 28px}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:38px}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:640px){.hero-stats{grid-template-columns:repeat(2,1fr)}}
+.stat{padding:16px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.stat .v{font-size:23px;font-weight:700;color:#a5f3fc;line-height:1.2}
+.stat .l{font-size:11.5px;color:#7c8aa5;margin-top:6px;line-height:1.5}
+
+/* Hero 动态轨道 */
+.orbit-box{position:relative;aspect-ratio:1/1;max-width:460px;margin:0 auto;width:100%}
+.orbit-ring{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(125,211,252,.22);animation:spin 40s linear infinite}
+.orbit-ring.r2{inset:13%;border-color:rgba(167,139,250,.22);animation-duration:28s;animation-direction:reverse}
+.orbit-ring.r3{inset:26%;border-color:rgba(244,114,182,.18);animation-duration:20s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orbit-core{position:absolute;inset:38%;border-radius:24px;background:linear-gradient(145deg,rgba(34,211,238,.18),rgba(139,92,246,.22));border:1px solid rgba(165,243,252,.35);display:grid;place-items:center;box-shadow:0 0 60px rgba(34,211,238,.25);animation:pulseCore 3.2s ease-in-out infinite}
+@keyframes pulseCore{0%,100%{box-shadow:0 0 40px rgba(34,211,238,.2)}50%{box-shadow:0 0 80px rgba(139,92,246,.45)}}
+.orbit-chip{position:absolute;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;font-size:12.5px;font-weight:600;background:rgba(10,15,35,.85);border:1px solid rgba(148,163,184,.25);backdrop-filter:blur(8px);white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.orbit-chip .dot{width:8px;height:8px;border-radius:50%}
+.oc1{top:2%;left:18%;animation:floaty 5s ease-in-out infinite}
+.oc2{top:20%;right:-4%;animation:floaty 6s ease-in-out .6s infinite}
+.oc3{bottom:16%;right:6%;animation:floaty 5.6s ease-in-out 1.1s infinite}
+.oc4{bottom:-2%;left:12%;animation:floaty 6.4s ease-in-out .3s infinite}
+.oc5{top:48%;left:-8%;animation:floaty 5.2s ease-in-out 1.5s infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+/* ---------- 场景设定 ---------- */
+.scene-wrap{padding:30px 0 70px}
+.scene-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+@media(max-width:960px){.scene-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.scene-grid{grid-template-columns:1fr}}
+.scene-card{padding:22px 20px;border-radius:16px;transition:.3s;position:relative;overflow:hidden}
+.scene-card:hover{transform:translateY(-4px);border-color:rgba(103,232,249,.35)}
+.scene-card .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;margin-bottom:14px}
+.scene-card h4{margin:0 0 7px;font-size:15.5px;font-weight:700}
+.scene-card p{margin:0;font-size:13px;color:var(--sub);line-height:1.75}
+.task-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+@media(max-width:860px){.task-strip{grid-template-columns:repeat(2,1fr)}}
+.task-cell{padding:20px 22px;background:rgba(255,255,255,.025);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.task-cell .n{font-size:12px;color:#67e8f9;font-weight:700;letter-spacing:.15em}
+.task-cell .t{font-size:14px;font-weight:600;margin:8px 0 5px}
+.task-cell .d{font-size:12.5px;color:var(--sub);line-height:1.7}
+
+/* ---------- 数据源 ---------- */
+.data-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+@media(max-width:1000px){.data-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.data-grid{grid-template-columns:1fr}}
+.data-card{padding:20px 18px;border-radius:16px;transition:.3s;position:relative}
+.data-card:hover{border-color:rgba(52,211,153,.4);transform:translateY(-3px)}
+.data-card .src{font-size:11px;letter-spacing:.12em;color:#6ee7b7;font-weight:700}
+.data-card .num-big{font-size:25px;font-weight:700;margin:10px 0 4px;color:#f0fdf4}
+.data-card .desc{font-size:12.5px;color:var(--sub);line-height:1.7}
+.data-card .legal{margin-top:12px;font-size:11px;color:#7dd3fc;border-top:1px dashed rgba(148,163,184,.2);padding-top:10px}
+
+/* ---------- Agent 流水线 ---------- */
+.pipeline-section{padding:30px 0 80px}
+.console{border-radius:18px;overflow:hidden;border:1px solid rgba(148,163,184,.18);background:#070b18;margin-bottom:26px}
+.console-bar{display:flex;align-items:center;gap:10px;padding:12px 18px;background:rgba(255,255,255,.04);border-bottom:1px solid var(--line)}
+.traffic{display:flex;gap:7px}
+.traffic i{width:11px;height:11px;border-radius:50%;display:block}
+.traffic i:nth-child(1){background:#fb7185}.traffic i:nth-child(2){background:#fbbf24}.traffic i:nth-child(3){background:#34d399}
+.console-title{font-size:12.5px;color:#7c8aa5;letter-spacing:.08em}
+.console-body{padding:18px 20px;height:218px;overflow-y:auto;font-family:'Space Grotesk',ui-monospace,Menlo,monospace;font-size:12.8px;line-height:1.95}
+.log-line{opacity:0;transform:translateX(-8px);animation:login .35s forwards;white-space:pre-wrap;word-break:break-word}
+@keyframes login{to{opacity:1;transform:none}}
+.log-time{color:#475569}.log-tag{font-weight:700;margin:0 6px}.lt-data{color:#34d399}.lt-a1{color:#22d3ee}.lt-a2{color:#a78bfa}.lt-a3{color:#f472b6}.lt-a4{color:#fbbf24}.lt-ok{color:#6ee7b7}
+.cursor{display:inline-block;width:8px;height:15px;background:#67e8f9;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.progress-track{height:3px;background:rgba(148,163,184,.12)}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);transition:width .5s ease;border-radius:0 3px 3px 0}
+
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative}
+@media(max-width:1000px){.flow{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.flow{grid-template-columns:1fr}}
+.agent-node{padding:22px 20px;border-radius:18px;cursor:pointer;transition:.35s;position:relative;border:1px solid var(--line);background:linear-gradient(165deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
+.agent-node:hover{transform:translateY(-5px);border-color:rgba(103,232,249,.4)}
+.agent-node.active{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 14px 44px -12px var(--ac);transform:translateY(-5px)}
+.agent-node.done .status-pill{background:rgba(52,211,153,.15);color:#6ee7b7;border-color:rgba(52,211,153,.35)}
+.a-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.a-ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 16%,transparent);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent)}
+.status-pill{font-size:10.5px;letter-spacing:.1em;padding:4px 9px;border-radius:999px;border:1px solid rgba(148,163,184,.25);color:#7c8aa5;transition:.3s}
+.a-step{font-size:11px;letter-spacing:.18em;color:var(--ac);font-weight:700}
+.agent-node h4{margin:7px 0 8px;font-size:16.5px;font-weight:700}
+.agent-node p{margin:0;font-size:12.8px;color:var(--sub);line-height:1.75}
+.a-flow-line{position:absolute;top:44px;right:-14px;width:14px;height:2px;background:linear-gradient(90deg,var(--ac),transparent);z-index:2}
+@media(max-width:1000px){.a-flow-line{display:none}}
+
+.detail-panel{margin-top:22px;padding:28px;border-radius:18px;min-height:230px}
+.detail-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.dtab{font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#94a3b8;cursor:pointer;transition:.2s}
+.dtab.on{color:#06121a;background:linear-gradient(100deg,#67e8f9,#a5b4fc);border-color:transparent;font-weight:700}
+.detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media(max-width:760px){.detail-grid{grid-template-columns:1fr}}
+.dblock h5{font-size:12px;letter-spacing:.16em;color:#67e8f9;margin:0 0 10px;font-weight:700}
+.dblock ul{margin:0;padding-left:18px;color:#cbd5e1;font-size:13.5px;line-height:2}
+.dblock.warn h5{color:#fbbf24}
+.dblock.warn li::marker{color:#fbbf24}
+
+/* ---------- 漏斗 ---------- */
+.funnel-section{padding:40px 0 80px}
+.funnel-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:start}
+@media(max-width:960px){.funnel-layout{grid-template-columns:1fr}}
+.funnel{display:flex;flex-direction:column;gap:10px}
+.fstep{position:relative;margin:0 auto;border-radius:12px;padding:16px 22px;background:linear-gradient(100deg,rgba(34,211,238,.14),rgba(139,92,246,.1));border:1px solid rgba(103,232,249,.22);overflow:hidden;transition:transform .3s}
+.fstep:hover{transform:scale(1.015)}
+.fstep .fname{font-weight:700;font-size:14.5px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.fstep .fdesc{font-size:12.3px;color:var(--sub);margin-top:5px;line-height:1.65}
+.fstep .fidx{font-family:'Space Grotesk';font-size:12px;color:#67e8f9;font-weight:700;letter-spacing:.1em}
+.formula-card{padding:24px;border-radius:16px;margin-top:18px}
+.formula{font-family:'Space Grotesk';font-size:15px;line-height:2;color:#a5f3fc;word-break:break-word}
+.formula b{color:#f0abfc}
+.chart-box{width:100%;height:380px}
+.chart-note{font-size:11.5px;color:#64748b;margin-top:8px;line-height:1.7}
+
+/* ---------- 计算器 ---------- */
+.econ-section{padding:40px 0 80px}
+.econ-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:26px}
+@media(max-width:960px){.econ-grid{grid-template-columns:1fr}}
+.slider-row{margin-bottom:22px}
+.slider-row .lab{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:9px}
+.slider-row .lab span:last-child{font-family:'Space Grotesk';font-weight:700;color:#a5f3fc}
+input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:6px;background:linear-gradient(90deg,#0e7490,#7c3aed);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;background:#e0f2fe;border:3px solid #0891b2;cursor:pointer;box-shadow:0 0 14px rgba(34,211,238,.6)}
+.econ-result{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+@media(max-width:520px){.econ-result{grid-template-columns:1fr}}
+.er{padding:18px 16px;border-radius:14px;text-align:center;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.er .v{font-size:24px;font-weight:700}
+.er .l{font-size:11.5px;color:var(--sub);margin-top:6px}
+.profit-pos{color:#6ee7b7}.profit-neg{color:#fb7185}
+#waterfall{width:100%;height:340px}
+
+/* ---------- 营销 & 验证 ---------- */
+.mkt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:26px}
+@media(max-width:900px){.mkt-grid{grid-template-columns:1fr}}
+.mkt-card{padding:24px 22px;border-radius:16px}
+.mkt-card .h{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.mkt-card .h .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+.mkt-card h4{margin:0;font-size:15.5px}
+.mkt-card ul{margin:0;padding-left:18px;font-size:13px;color:#cbd5e1;line-height:1.95}
+.ai-pill{display:inline-block;font-size:10.5px;font-weight:700;color:#06121a;background:linear-gradient(100deg,#67e8f9,#c084fc);padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.verify-wrap{padding:28px;border-radius:20px}
+.verify-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:8px}
+@media(max-width:900px){.verify-grid{grid-template-columns:1fr}}
+.v-card{border-radius:15px;padding:22px 20px;border:1px solid var(--line);background:rgba(255,255,255,.025);transition:.3s}
+.v-card:hover{border-color:rgba(244,114,182,.4);transform:translateY(-3px)}
+.v-card .tag2{font-size:11px;letter-spacing:.14em;color:#f9a8d4;font-weight:700}
+.v-card h5{margin:9px 0 10px;font-size:15px}
+.v-card p{margin:0 0 12px;font-size:12.8px;color:var(--sub);line-height:1.8}
+.v-card .kpi{font-size:12px;color:#a5f3fc;border-top:1px dashed rgba(148,163,184,.2);padding-top:11px;line-height:1.7}
+.blind-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+@media(max-width:800px){.blind-steps{grid-template-columns:repeat(2,1fr)}}
+.bs{position:relative;padding:16px 14px;border-radius:13px;background:rgba(139,92,246,.08);border:1px solid rgba(167,139,250,.22);font-size:12.5px;line-height:1.7;color:#ddd6fe}
+.bs b{display:block;color:#c4b5fd;font-size:11px;letter-spacing:.14em;margin-bottom:6px}
+
+/* ---------- 治理 / 交付 ---------- */
+.gov-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:26px}
+@media(max-width:860px){.gov-grid{grid-template-columns:1fr}}
+.gov-col{padding:26px;border-radius:18px}
+.gov-col.ok{border-color:rgba(52,211,153,.28);background:linear-gradient(165deg,rgba(6,78,59,.18),rgba(255,255,255,.02))}
+.gov-col.no{border-color:rgba(251,113,133,.28);background:linear-gradient(165deg,rgba(136,19,55,.16),rgba(255,255,255,.02))}
+.gov-col h4{margin:0 0 16px;font-size:16px;display:flex;align-items:center;gap:10px}
+.gov-col ul{margin:0;padding-left:18px;font-size:13.5px;line-height:2.05;color:#cbd5e1}
+.deliver-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:960px){.deliver-grid{grid-template-columns:repeat(2,1fr)}}
+.dv{padding:18px 14px;border-radius:14px;text-align:center;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.dv .ic{margin:0 auto 10px;width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
+.dv .t{font-size:13px;font-weight:600;line-height:1.5}
+.dv .s{font-size:11px;color:var(--sub);margin-top:5px;line-height:1.5}
+
+footer{border-top:1px solid var(--line);padding:34px 0 50px;color:#64748b;font-size:12.5px;line-height:2}
+footer a{color:#7dd3fc;text-decoration:none}
+
+.divider-glow{height:1px;border:none;background:linear-gradient(90deg,transparent,rgba(103,232,249,.35),rgba(167,139,250,.35),transparent);margin:0}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<!-- ============ 导航 ============ -->
+<nav class="top">
+  <div class="nav-inner">
+    <div class="logo">
+      <span class="logo-mark">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+      </span>
+      <span>PetBowl Agent Flow</span>
+    </div>
+    <div class="nav-links">
+      <a href="#scene">场景设定</a>
+      <a href="#data">数据层</a>
+      <a href="#agents">Agent 流水线</a>
+      <a href="#funnel">选品漏斗</a>
+      <a href="#econ">经济模型</a>
+      <a href="#verify">策略验证</a>
+      <a href="#governance">合规交付</a>
+    </div>
+    <span class="nav-badge num">智能贸易 · 期末项目二</span>
+  </div>
+</nav>
+
+<!-- ============ Hero ============ -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="tag reveal in">CROSS-BORDER E-COMMERCE · AI AGENT WORKFLOW</span>
+      <h1 class="reveal in d1">从一条差评，到一个<span class="grad-text">可验证的出海决策</span><br/>宠物碗选品营销 Agent 全景</h1>
+      <p class="lead reveal in d2">场景锁定美国亚马逊「便携折叠硅胶宠物碗」：合规数据进入选品 Agent，机会分与单位经济模型筛出品类，Listing、广告、视觉三个 Agent 接力生产，最后用对照与盲评验证策略是否真的更有效。</p>
+      <div class="hero-actions reveal in d3">
+        <button class="btn-primary" id="heroRunBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <span>运行完整流水线演示</span>
+        </button>
+        <a class="btn-ghost" href="#agents"><span>查看每个 Agent</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+        </a>
+      </div>
+      <div class="hero-stats reveal in d4">
+        <div class="stat"><div class="v num" data-count="39.8" data-suffix=" 亿$">0</div><div class="l">2024 美自华进口塑料餐具口径（UN Comtrade）</div></div>
+        <div class="stat"><div class="v num" data-count="8.7" data-suffix="%">0</div><div class="l">近 4 年复合增速（CAGR）</div></div>
+        <div class="stat"><div class="v num" data-count="1275">0</div><div class="l">Amazon BSR 样本评论中位数（30 商品）</div></div>
+        <div class="stat"><div class="v num" data-count="0.96" data-prefix="$">0</div><div class="l">批发端报价中位数（32 商品样本）</div></div>
+      </div>
+    </div>
+    <div class="hero-visual reveal in d2">
+      <div class="orbit-box">
+        <div class="orbit-ring"></div>
+        <div class="orbit-ring r2"></div>
+        <div class="orbit-ring r3"></div>
+        <div class="orbit-core">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#a5f3fc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5.5C10 4.1 11.1 3 12.5 3S15 4.1 15 5.5"/><path d="M4 10h16l-1.5 9a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7z"/><path d="M8 10V8a4 4 0 0 1 8 0v2"/></svg>
+        </div>
+        <div class="orbit-chip oc1"><span class="dot" style="background:#34d399"></span><span>Comtrade 海关数据</span></div>
+        <div class="orbit-chip oc2"><span class="dot" style="background:#22d3ee"></span><span>选品 Agent</span></div>
+        <div class="orbit-chip oc3"><span class="dot" style="background:#a78bfa"></span><span>Listing Agent</span></div>
+        <div class="orbit-chip oc4"><span class="dot" style="background:#f472b6"></span><span>广告调优 Agent</span></div>
+        <div class="orbit-chip oc5"><span class="dot" style="background:#fbbf24"></span><span>视觉 A+ Agent</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<hr class="divider-glow"/>
+
+<!-- ============ 场景设定 ============ -->
+<section id="scene" class="scene-wrap">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">SCENE SETTING · 场景设定</div>
+      <h2 class="sec-title">我们的故事：一个没有真实店铺的学生团队，<br/>如何做出<span class="grad-text">可验证的跨境营销方案</span></h2>
+      <p class="sec-sub">对应期末项目二「跨境电商平台数据挖掘与营销方案」。所有 Agent 都服务于同一个明确的业务对象、目标市场与可衡量结果，而不是泛泛的“AI 带货”。</p>
+    </div>
+    <div class="scene-grid">
+      <div class="scene-card glass reveal d1">
+        <div class="ic" style="background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.3)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        </div>
+        <h4>目标市场与平台</h4>
+        <p>美国市场 · Amazon 宠物用品类目；以 BSR 公开榜单、商品页与合规授权数据源为观察窗口。</p>
+      </div>
+      <div class="scene-card glass reveal d2">
+        <div class="ic" style="background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.3)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5.5C10 4.1 11.1 3 12.5 3S15 4.1 15 5.5"/><path d="M4 10h16l-1.5 9a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7z"/></svg>
+        </div>
+        <h4>研究对象</h4>
+        <p>便携折叠硅胶宠物碗（外出/遛狗/旅行场景），价格带聚焦 12.99–19.99 美元，轻小件、复购与配件捆绑空间明确。</p>
+      </div>
+      <div class="scene-card glass reveal d3">
+        <div class="ic" style="background:rgba(244,114,182,.14);border:1px solid rgba(244,114,182,.3)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f9a8d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+        </div>
+        <h4>核心矛盾</h4>
+        <p>头部商品评论壁垒高（样本中位 1275 条），但仍有 7 个样本评论低于 300；差评里的痛点能否转化为差异化 Listing 与广告策略，是机会所在。</p>
+      </div>
+      <div class="scene-card glass reveal d4">
+        <div class="ic" style="background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.3)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>
+        </div>
+        <h4>团队约束</h4>
+        <p>没有真实店铺与投放预算，因此验证采用历史回溯 + 小规模对照设计 + 运营专家盲评；所有 AI 产出必须可解释、可复核。</p>
+      </div>
+    </div>
+
+    <div class="task-strip reveal d2">
+      <div class="task-cell"><div class="n">任务 01</div><div class="t">挖掘程序与算法</div><div class="d">合规获取数据，写清清洗流程、筛选阈值与机会分。</div></div>
+      <div class="task-cell"><div class="n">任务 02</div><div class="t">主流营销尽调</div><div class="d">直播、达人、内容、广告与私域手段的成本和效果特征。</div></div>
+      <div class="task-cell"><div class="n">任务 03</div><div class="t">新策略 + AI 赋能</div><div class="d">针对现有方案短板设计策略，说明 AI 具体提升哪个指标。</div></div>
+      <div class="task-cell"><div class="n">任务 04</div><div class="t">有效性验证</div><div class="d">对照组、指标定义、样本量、时间窗口与局限性。</div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider-glow"/>
+
+<!-- ============ 数据层 ============ -->
+<section id="data" class="scene-wrap">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">DATA LAYER · 合规数据输入</div>
+      <h2 class="sec-title">先解决“数据从哪来、能不能用”</h2>
+      <p class="sec-sub">课程一票否决项包括：数据来源无法追溯、使用未经授权的采集方式。因此流水线只接入官方 API、公开页面低频核对与授权批发平台信息，不做绕过反爬的抓取。</p>
+    </div>
+    <div class="data-grid">
+      <div class="data-card glass reveal d1">
+        <div class="src">UN COMTRADE</div>
+        <div class="num-big num">39.8 亿$</div>
+        <div class="desc">2024 年美国自中国进口塑料制餐具/厨房用具口径金额，2020–2024 序列计算 CAGR 约 8.7%。</div>
+        <div class="legal">官方 API · 记录查询年份与口径</div>
+      </div>
+      <div class="data-card glass reveal d2">
+        <div class="src">AMAZON BSR</div>
+        <div class="num-big num">30 个商品</div>
+        <div class="desc">宠物碗榜单样本：价格、评分、评论数、卖点；评论中位数 1275，7 个商品低于 300 条。</div>
+        <div class="legal">公开页面低频人工核对 · 不破解反爬</div>
+      </div>
+      <div class="data-card glass reveal d3">
+        <div class="src">REVIEWS</div>
+        <div class="num-big num">差评聚类</div>
+        <div class="desc">对低频采集/人工导出的评论做分词与主题归纳：漏水、异味、折叠处开裂、容量与清洁等痛点。</div>
+        <div class="legal">仅分析公开文本 · 不存储用户隐私</div>
+      </div>
+      <div class="data-card glass reveal d4">
+        <div class="src">DHGATE / MIC</div>
+        <div class="num-big num">$0.96</div>
+        <div class="desc">32 个批发商品报价中位数，用于估算采购成本区间与起订量、定制门槛。</div>
+        <div class="legal">公开批发报价 · 以实际询价为准</div>
+      </div>
+      <div class="data-card glass reveal d5">
+        <div class="src">TRENDS</div>
+        <div class="num-big num">需求趋势</div>
+        <div class="desc">搜索热度与季节性曲线（出行旺季、Prime Day、黑五网一），用于判断进入时点与备货节奏。</div>
+        <div class="legal">公开趋势工具 · 记录拉取日期</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider-glow"/>
+
+<!-- ============ Agent 流水线 ============ -->
+<section id="agents" class="pipeline-section">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">AGENT PIPELINE · 协作流水线</div>
+      <h2 class="sec-title">四个 Agent 接力，<span class="grad-text">关键判断始终留给人</span></h2>
+      <p class="sec-sub">点击“运行完整流水线演示”观看数据如何流过每个节点；也可以直接点击 Agent 卡片查看输入、动作、产出与人工把关点。</p>
+    </div>
+
+    <div class="console reveal">
+      <div class="console-bar">
+        <div class="traffic"><i></i><i></i><i></i></div>
+        <div class="console-title">pipeline-runner — zsh — 演示日志（聚合指标来自真实样本，候选商品为脱敏示意）</div>
+      </div>
+      <div class="console-body" id="consoleBody">
+        <div class="log-line"><span class="log-time">[--:--:--]</span> <span class="log-tag lt-ok">READY</span><span>等待启动：点击上方「运行完整流水线演示」。</span></div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="flow">
+      <div class="agent-node reveal d1" data-agent="a1" style="--ac:#22d3ee">
+        <div class="a-flow-line"></div>
+        <div class="a-top">
+          <div class="a-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+          <span class="status-pill">待运行</span>
+        </div>
+        <div class="a-step">AGENT 01 · SELECTION</div>
+        <h4>选品分析 Agent</h4>
+        <p>六步漏斗：趋势 → 竞品 → 价格带 → 机会分 → 差评聚类 → 单位经济，输出可解释的候选清单。</p>
+      </div>
+      <div class="agent-node reveal d2" data-agent="a2" style="--ac:#a78bfa">
+        <div class="a-flow-line"></div>
+        <div class="a-top">
+          <div class="a-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
+          <span class="status-pill">待运行</span>
+        </div>
+        <div class="a-step">AGENT 02 · LISTING</div>
+        <h4>Listing 生成 Agent</h4>
+        <p>把差评痛点翻译成标题、五点描述与关键词布局初稿，保证卖点有评论证据，不写未经验证的认证。</p>
+      </div>
+      <div class="agent-node reveal d3" data-agent="a3" style="--ac:#f472b6">
+        <div class="a-flow-line"></div>
+        <div class="a-top">
+          <div class="a-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f9a8d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/></svg></div>
+          <span class="status-pill">待运行</span>
+        </div>
+        <div class="a-step">AGENT 03 · ADS TEST</div>
+        <h4>广告单变量调优 Agent</h4>
+        <p>为出价、主图、优惠券分别建立单变量实验假设，定义曝光/点击/转化/ACOS 指标与判定规则。</p>
+      </div>
+      <div class="agent-node reveal d4" data-agent="a4" style="--ac:#fbbf24">
+        <div class="a-top">
+          <div class="a-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></div>
+          <span class="status-pill">待运行</span>
+        </div>
+        <div class="a-step">AGENT 04 · A+ VISUAL</div>
+        <h4>A+ 视觉重组 Agent</h4>
+        <p>拆解高转化竞品的图文模块顺序，围绕漏水、容量、便携场景重组 A+ 页面结构并生成素材初稿。</p>
+      </div>
+    </div>
+
+    <div class="detail-panel glass reveal" id="detailPanel">
+      <div class="detail-tabs">
+        <button class="dtab on" data-tab="a1">01 选品分析</button>
+        <button class="dtab" data-tab="a2">02 Listing</button>
+        <button class="dtab" data-tab="a3">03 广告调优</button>
+        <button class="dtab" data-tab="a4">04 视觉 A+</button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider-glow"/>
+
+<!-- ============ 选品漏斗 ============ -->
+<section id="funnel" class="funnel-section">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">SELECTION FUNNEL · 六步选品法</div>
+      <h2 class="sec-title">筛选逻辑必须有<span class="grad-text">明确阈值</span>，而不是“挑了几个看起来不错的商品”</h2>
+    </div>
+    <div class="funnel-layout">
+      <div>
+        <div class="funnel" id="funnelBars">
+          <div class="fstep reveal" style="width:100%"><div class="fname"><span><span class="fidx">STEP 1</span> 需求趋势</span><span class="num">热度上行</span></div><div class="fdesc">搜索热度与季节性：出行/户外场景带动，识别旺季前的备货窗口。</div></div>
+          <div class="fstep reveal d1" style="width:92%"><div class="fname"><span><span class="fidx">STEP 2</span> 竞品扫描</span><span class="num">BSR Top 30</span></div><div class="fdesc">价格、评分、评论数、卖点、上架时间结构化入库。</div></div>
+          <div class="fstep reveal d2" style="width:84%"><div class="fname"><span><span class="fidx">STEP 3</span> 价格带缺口</span><span class="num">$12.99–19.99</span></div><div class="fdesc">比较各价格带商品密度与评论壁垒，定位“需求够大但供给拥挤度可控”的区间。</div></div>
+          <div class="fstep reveal d3" style="width:74%"><div class="fname"><span><span class="fidx">STEP 4</span> 机会分排序</span><span class="num">Opportunity Score</span></div><div class="fdesc">用需求热度除以评论与卖家密度，优先关注低评论高需求的缺口商品（样本中 7 个评论 &lt;300）。</div></div>
+          <div class="fstep reveal d4" style="width:64%"><div class="fname"><span><span class="fidx">STEP 5</span> 差评痛点聚类</span><span class="num">漏水/异味/开裂</span></div><div class="fdesc">主题模型与人工复核结合，确认可通过改款或文案解决的高频痛点。</div></div>
+          <div class="fstep reveal d5" style="width:54%"><div class="fname"><span><span class="fidx">STEP 6</span> 单位经济模型</span><span class="num">单件毛利 &gt; 0</span></div><div class="fdesc">计入采购、头程、佣金、FBA 与广告后仍有安全边际，才进入 Listing 与投放环节。</div></div>
+        </div>
+        <div class="formula-card glass reveal">
+          <div class="sec-kicker" style="margin-bottom:8px">核心公式</div>
+          <div class="formula">
+            机会分 = 需求热度 ÷ (评论数 × 在售卖家数)<br/>
+            单件毛利 = 售价 − 采购价 − 头程物流 − 平台佣金(<b>15%</b>) − FBA 费 − 单件广告成本 − 退货及其他
+          </div>
+        </div>
+      </div>
+      <div class="glass reveal d2" style="padding:22px 18px 14px">
+        <div class="sec-kicker" style="padding:0 6px">价格带 × 评论壁垒（示意分布）</div>
+        <div id="scatterChart" class="chart-box"></div>
+        <div class="chart-note">注：每个点代表一个 BSR 样本的结构化字段；本图为符合“评论中位数 1275、7 个样本低于 300”统计特征的演示分布，正式报告使用 data/amazon_bsr_real.csv 的 30 条真实记录重绘，并标注采集日期。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider-glow"/>
+
+<!-- ============ 单位经济计算器 ============ -->
+<section id="econ" class="econ-section">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">UNIT ECONOMICS · 单位经济模型</div>
+      <h2 class="sec-title">拖动参数，现场算清<span class="grad-text">卖一单到底赚多少</span></h2>
+      <p class="sec-sub">默认值中采购价采用批发样本中位数 0.96 美元、佣金 15%；头程、FBA、广告与退货为可调整的示例假设，正式版必须替换为物流报价、FBA 费率卡与真实 ACOS。</p>
+    </div>
+    <div class="econ-grid">
+      <div class="glass reveal" style="padding:28px 26px">
+        <div class="slider-row">
+          <div class="lab"><span>售价（美元）</span><span id="lbPrice">$15.99</span></div>
+          <input type="range" id="rgPrice" min="8" max="30" step="0.1" value="15.99"/>
+        </div>
+        <div class="slider-row">
+          <div class="lab"><span>采购价（美元）</span><span id="lbCost">$0.96</span></div>
+          <input type="range" id="rgCost" min="0.3" max="6" step="0.05" value="0.96"/>
+        </div>
+        <div class="slider-row">
+          <div class="lab"><span>头程物流（美元/件）</span><span id="lbFreight">$0.85</span></div>
+          <input type="range" id="rgFreight" min="0.2" max="3" step="0.05" value="0.85"/>
+        </div>
+        <div class="slider-row">
+          <div class="lab"><span>FBA 配送费（美元/件）</span><span id="rgFba">$3.80</span></div>
+          <input type="range" id="rgFba" min="2" max="7" step="0.05" value="3.80"/>
+        </div>
+        <div class="slider-row">
+          <div class="lab"><span>广告成本（美元/件）</span><span id="lbAd">$3.20</span></div>
+          <input type="range" id="rgAd" min="0" max="8" step="0.1" value="3.20"/>
+        </div>
+        <div class="slider-row" style="margin-bottom:8px">
+          <div class="lab"><span>退货/其他（美元/件）</span><span id="lbOther">$0.45</span></div>
+          <input type="range" id="rgOther" min="0" max="3" step="0.05" value="0.45"/>
+        </div>
+        <div class="slider-row" style="margin-bottom:0">
+          <div class="lab"><span>平台佣金率</span><span id="lbFee">15%</span></div>
+          <input type="range" id="rgFee" min="8" max="20" step="0.5" value="15"/>
+        </div>
+      </div>
+      <div class="glass reveal d2" style="padding:26px 24px">
+        <div class="econ-result">
+          <div class="er"><div class="v num" id="outProfit">—</div><div class="l">单件毛利（美元）</div></div>
+          <div class="er"><div class="v num" id="outMargin">—</div><div class="l">毛利率</div></div>
+          <div class="er"><div class="v num" id="outBe">—</div><div class="l">盈亏平衡售价</div></div>
+        </div>
+        <div id="waterfall" style="margin-top:14px"></div>
+        <div class="chart-note">瀑布图按“售价 − 各项成本 = 毛利”拆解；广告成本随投放阶段变化最大，建议分别测算新品期（高 ACOS 冲评论）与稳定期两套情景。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider-glow"/>
+
+<!-- ============ 营销策略与验证 ============ -->
+<section id="verify" class="scene-wrap">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">STRATEGY & VALIDATION · 营销方案与有效性验证</div>
+      <h2 class="sec-title">不做“直播 + 达人”的通用套话，<span class="grad-text">每个动作对应一个差评痛点</span></h2>
+    </div>
+
+    <div class="mkt-grid">
+      <div class="mkt-card glass reveal d1">
+        <div class="h"><span class="ic" style="background:rgba(148,163,184,.14)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"><path d="M4 19V5m0 14h16M8 16v-5m4 5V8m4 8v-3"/></svg></span><h4>主流方案尽调</h4></div>
+        <ul>
+          <li>亚马逊站内广告 + 优惠券冲榜，依赖评论转化。</li>
+          <li>TikTok/Instagram 宠物场景短视频与达人分销。</li>
+          <li> Listing 与 A+ 页面同质化，主打“便携”但缺少痛点证据。</li>
+          <li>私域复购弱：宠物碗耐用品属性强，缺少配件与多宠组合。</li>
+        </ul>
+      </div>
+      <div class="mkt-card glass reveal d2">
+        <div class="h"><span class="ic" style="background:rgba(34,211,238,.14)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/><path d="M9 21h6M10 17v4M14 17v4"/></svg></span><h4>新策略：痛点证据链营销</h4></div>
+        <ul>
+          <li>主图/视频直接回应漏水、异味、开裂三大差评点。</li>
+          <li>按“遛狗—车载—旅行”场景做关键词与广告分组。</li>
+          <li>双碗/折叠+清洁刷配件捆绑，提高客单价与复购触点。</li>
+          <li>用评论问答沉淀真实使用证据，形成内容迭代闭环。</li>
+        </ul>
+      </div>
+      <div class="mkt-card glass reveal d3">
+        <div class="h"><span class="ic" style="background:rgba(167,139,250,.16)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg></span><h4>AI 具体赋能点</h4></div>
+        <ul>
+          <li>评论聚类与痛点摘要，缩短选品调研周期<span class="ai-pill">数据分析</span></li>
+          <li>Listing/A+ 文案与多语种初稿，人工核对真实性<span class="ai-pill">内容生产</span></li>
+          <li>广告报表异常解读与单变量实验建议<span class="ai-pill">投放优化</span></li>
+          <li>客服问答与差评预警分类，反哺产品改款<span class="ai-pill">客服反馈</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="verify-wrap glass reveal">
+      <div class="sec-kicker">VALIDATION DESIGN · 有效性验证（项目二最容易做虚的部分）</div>
+      <h3 style="margin:0 0 6px;font-size:20px">没有真实店铺，就用三种替代证据逼近“策略更有效”</h3>
+      <p class="sec-sub" style="margin-bottom:18px">每种方法都必须写清指标定义、样本量、时间窗口与局限性；不能只给“效果更好”的结论。</p>
+      <div class="verify-grid">
+        <div class="v-card">
+          <div class="tag2">METHOD A · 历史回溯</div>
+          <h5>同类商品历史数据对照</h5>
+          <p>用公开榜单与可获得的历史价格/评论增速，比较“痛点型 Listing”与普通 Listing 的代理指标差异。</p>
+          <div class="kpi">指标：评论增速、评分、价格带位置；窗口：近 6–12 个月；局限：无法分离广告与季节因素。</div>
+        </div>
+        <div class="v-card">
+          <div class="tag2">METHOD B · 小规模对照</div>
+          <h5>单变量 A/B 实验设计</h5>
+          <p>若获得真实或模拟投放账户，按可比商品/时段分组，每次只改主图、出价或优惠券中的一个变量。</p>
+          <div class="kpi">指标：CTR、CVR、ACOS；预先设定样本量与显著性阈值；局限：学生团队通常无预算，以实验方案为主。</div>
+        </div>
+        <div class="v-card">
+          <div class="tag2">METHOD C · 专家盲评</div>
+          <h5>运营统一评分卡盲评</h5>
+          <p>邀请 3 位有亚马逊运营经验的从业者，对主流方案与新策略匿名打分，保留评分表与访谈记录。</p>
+          <div class="kpi">指标：卖点针对性、转化逻辑、可执行性（1–5 分）；样本：3 人；局限：专家主观判断，样本小，不能替代真实投放。</div>
+        </div>
+      </div>
+      <div class="blind-steps">
+        <div class="bs"><b>STEP 1</b>制作两版匿名方案材料（主流版 / 新策略版），统一篇幅与视觉精度。</div>
+        <div class="bs"><b>STEP 2</b>制定评分卡：痛点匹配、差异化、成本可行性、验证设计。</div>
+        <div class="bs"><b>STEP 3</b>约 3 位运营独立盲评，记录分数与理由，不诱导选择。</div>
+        <div class="bs"><b>STEP 4</b>汇总均值与分歧，作为策略迭代依据并在报告中披露局限。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider-glow"/>
+
+<!-- ============ 合规与交付 ============ -->
+<section id="governance" class="scene-wrap">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">AI GOVERNANCE & DELIVERY · 人机边界与交付清单</div>
+      <h2 class="sec-title">AI 可以提效，但<span class="grad-text">“为什么这样做”必须由团队回答</span></h2>
+    </div>
+    <div class="gov-grid">
+      <div class="gov-col ok reveal d1">
+        <h4><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>AI 可以参与</h4>
+        <ul>
+          <li>资料检索整理，但关键数据回到原始来源核实。</li>
+          <li>语言润色、翻译与格式统一。</li>
+          <li>数据清洗、统计与可视化脚本辅助编写。</li>
+          <li>Listing、A+ 文案与广告报表解读初稿。</li>
+          <li>参考文献格式整理与 Prompt 记录归档。</li>
+        </ul>
+      </div>
+      <div class="gov-col no reveal d2">
+        <h4><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fda4af" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>必须由团队完成</h4>
+        <ul>
+          <li>选题创意与核心洞察（为什么是宠物碗、为什么是美国市场）。</li>
+          <li>整体技术路线、策略框架与验证方案设计。</li>
+          <li>定价、广告预算与市场进入等商业判断及推理过程。</li>
+          <li>核对每个数字的来源、口径、采集日期与授权范围。</li>
+          <li>完整填写《AI 使用说明》：工具、环节、产出、修改与取舍。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="deliver-grid">
+      <div class="dv reveal d1"><div class="ic" style="background:rgba(34,211,238,.14)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><div class="t">纸质 PDF 报告</div><div class="s">正文 ≤10 页 · 投教师信箱</div></div>
+      <div class="dv reveal d2"><div class="ic" style="background:rgba(167,139,250,.14)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div><div class="t">源代码与数据说明</div><div class="s">可复现 · README · 数据集口径</div></div>
+      <div class="dv reveal d3"><div class="ic" style="background:rgba(244,114,182,.14)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f9a8d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="t">Prompt 记录</div><div class="s">体现多轮迭代与人工修改</div></div>
+      <div class="dv reveal d4"><div class="ic" style="background:rgba(251,191,36,.14)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l4.5-2.5v9L15 14M4 6h11v12H4z"/></svg></div><div class="t">展示 Demo</div><div class="s">网页/视频/终端演示链接</div></div>
+      <div class="dv reveal d5"><div class="ic" style="background:rgba(52,211,153,.14)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div><div class="t">AI 使用说明</div><div class="s">缺此文件视为未按要求使用 AI</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>深圳大学《智能贸易》2026 秋季学期 · 期末项目二「跨境电商数据挖掘与营销方案」场景化演示页</div>
+    <div>数据口径：UN Comtrade 官方 API、Amazon BSR 公开样本（30 条）、DHgate/Made-in-China 公开报价（32 条）；页面内部分布图与成本假设为演示用途，正式提交以真实 CSV、物流报价与 FBA 费率为准。</div>
+    <div>课程要求来源：<a href="https://elysium4eva.github.io/final-project/index.html" target="_blank" rel="noopener">期末项目说明与评分规则</a> · 本页仅用于小组方案展示，不构成真实投资或经营建议。</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ============ 滚动显现 ============ */
+var io = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+  });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+/* ============ 数字滚动 ============ */
+function animateCount(el){
+  var target = parseFloat(el.dataset.count);
+  var prefix = el.dataset.prefix || '';
+  var suffix = el.dataset.suffix || '';
+  var decimals = (String(el.dataset.count).split('.')[1]||'').length;
+  var start = null, dur = 1400;
+  function frame(ts){
+    if(!start) start = ts;
+    var p = Math.min((ts-start)/dur,1);
+    var ease = 1-Math.pow(1-p,3);
+    var val = target*ease;
+    el.textContent = prefix + val.toFixed(decimals) + suffix;
+    if(p<1) requestAnimationFrame(frame);
+    else el.textContent = prefix + target.toFixed(decimals) + suffix;
+  }
+  requestAnimationFrame(frame);
+}
+var ioCount = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){ animateCount(e.target); ioCount.unobserve(e.target); }
+  });
+},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(function(el){ ioCount.observe(el); });
+
+/* ============ Agent 详情数据 ============ */
+var DETAILS = {
+  a1:{
+    input:['Amazon BSR Top30 字段：价格、评分、评论数、卖点','评论原文（公开/授权导出）、批发报价、Comtrade 宏观序列','趋势热度与季节性指标'],
+    action:['清洗去重、价格带分桶、评论分词与主题聚类','计算机会分 = 热度 /（评论数 × 卖家数）','用单位经济模型过滤毛利为负的候选','输出痛点—改款—卖点对应表'],
+    output:['候选商品排序表与机会分','差评痛点聚类（漏水/异味/开裂/容量）','进入 Listing 阶段的定价与成本区间'],
+    human:['机会分阈值与权重由团队设定并说明理由','选品与目标市场选择属于商业判断，不能由 AI 代决','所有数字回到原始数据源复核，记录采集日期']
+  },
+  a2:{
+    input:['选品阶段的痛点表与关键词','竞品标题、五点描述与问答','品牌调性与合规禁用词清单'],
+    action:['生成标题/五点/A+ 文案初稿与关键词布局','按场景（遛狗、车载、旅行）拆分广告组文案','多语种翻译与本地化初稿'],
+    output:['Listing 文案初稿（标题、五点、描述）','关键词分组与问答库初稿','A+ 内容大纲'],
+    human:['每条功效表述必须有评论或检测依据','不得虚构 FDA、食品级等认证与参数','AI 初稿需人工改写并保留 Prompt 迭代记录']
+  },
+  a3:{
+    input:['广告报表：曝光、点击、CPC、转化、ACOS','价格、优惠券与库存状态','A/B 实验假设与预算约束'],
+    action:['识别高点击低转化、高 ACOS 词组','为出价/主图/优惠券设计单变量实验','给出预算分配与止损阈值建议'],
+    output:['广告分组与否词建议','单变量实验方案（指标、样本量、周期）','新品期/稳定期两套广告情景测算'],
+    human:['预算上限与风险承担由团队决定','样本不足时不得宣称“显著更优”','无真实账户时明确标注为方案设计而非实测结果']
+  },
+  a4:{
+    input:['竞品 A+ 页面结构与主图视频','差评中的使用场景与问题图片','产品实物图与品牌素材'],
+    action:['拆解高转化模块顺序（痛点图—场景图—尺寸—对比）','按痛点证据链重组图文脚本','生成背景、排版与多尺寸素材初稿'],
+    output:['A+ 页面原型与分镜脚本','主图/副图/短视频脚本','配件捆绑与组合装展示方案'],
+    human:['图片版权、字体授权与产品一致性必须人工审核','不得盗用竞品图片或伪造评价截图','生成素材需标注 AI 参与并保留修改记录']
+  }
+};
+var detailContent = document.getElementById('detailContent');
+function renderDetail(key){
+  var d = DETAILS[key];
+  function li(arr){ return arr.map(function(x){return '<li><span>'+x+'</span></li>';}).join(''); }
+  detailContent.innerHTML =
+    '<div class="detail-grid">' +
+      '<div class="dblock"><h5>输入 INPUT</h5><ul>'+li(d.input)+'</ul></div>' +
+      '<div class="dblock"><h5>处理动作 PROCESS</h5><ul>'+li(d.action)+'</ul></div>' +
+      '<div class="dblock"><h5>输出 OUTPUT</h5><ul>'+li(d.output)+'</ul></div>' +
+      '<div class="dblock warn"><h5>人工把关与合规 HUMAN-IN-LOOP</h5><ul>'+li(d.human)+'</ul></div>' +
+    '</div>';
+}
+renderDetail('a1');
+document.querySelectorAll('.dtab').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.dtab').forEach(function(b){b.classList.remove('on');});
+    btn.classList.add('on');
+    renderDetail(btn.dataset.tab);
+  });
+});
+document.querySelectorAll('.agent-node').forEach(function(node){
+  node.addEventListener('click',function(){
+    var key = node.dataset.agent;
+    document.querySelectorAll('.dtab').forEach(function(b){
+      b.classList.toggle('on', b.dataset.tab===key);
+    });
+    renderDetail(key);
+    document.getElementById('detailPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+});
+
+/* ============ 流水线自动演示 ============ */
+var consoleBody = document.getElementById('consoleBody');
+var progressFill = document.getElementById('progressFill');
+var runBtn = document.getElementById('heroRunBtn');
+var runId = 0;
+function nowStr(){
+  var d = new Date();
+  function p(n){return String(n).padStart(2,'0');}
+  return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+function addLog(tag, cls, msg){
+  var line = document.createElement('div');
+  line.className = 'log-line';
+  line.innerHTML = '<span class="log-time">['+nowStr()+']</span> <span class="log-tag '+cls+'">'+tag+'</span><span></span>';
+  line.querySelector('span:last-child').textContent = msg;
+  consoleBody.appendChild(line);
+  consoleBody.scrollTop = consoleBody.scrollHeight;
+}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function setNode(key, state){
+  var node = document.querySelector('.agent-node[data-agent="'+key+'"]');
+  if(!node) return;
+  var pill = node.querySelector('.status-pill');
+  node.classList.remove('active','done');
+  if(state==='active'){ node.classList.add('active'); pill.textContent='运行中'; }
+  if(state==='done'){ node.classList.add('done'); pill.textContent='已完成'; }
+  if(state==='idle'){ pill.textContent='待运行'; }
+}
+var SCRIPT = [
+  {p:4,  run:function(){ addLog('DATA','lt-data','接入 UN Comtrade 2020–2024 序列：2024 年口径 39.8 亿美元，CAGR≈8.7%；载入 BSR 样本 30 条、批发样本 32 条。'); }},
+  {p:14, run:function(){ setNode('a1','active'); addLog('A1','lt-a1','清洗价格/评论/卖家字段，价格带分桶完成；评论中位数=1275，评论<300 的商品=7。'); }},
+  {p:24, run:function(){ addLog('A1','lt-a1','差评主题聚类：漏水密封、硅胶异味、折叠铰链开裂、容量与清洁便利性；机会分排序完成（阈值由团队设定）。'); }},
+  {p:32, run:function(){ addLog('A1','lt-a1','单位经济过滤：按售价 15.99、采购 0.96 及示例费用测算为正毛利，候选进入内容生产。'); setNode('a1','done'); }},
+  {p:40, run:function(){ setNode('a2','active'); addLog('A2','lt-a2','基于痛点表生成标题/五点/关键词初稿：密封防漏、食品级硅胶表述需人工核验，未获认证前不写认证声明。'); }},
+  {p:48, run:function(){ addLog('A2','lt-a2','输出场景化关键词分组（遛狗/车载/旅行/多宠）与问答库初稿，等待人工改写。'); setNode('a2','done'); }},
+  {p:56, run:function(){ setNode('a3','active'); addLog('A3','lt-a3','广告报表规则检查：识别高点击低转化词与高 ACOS 组；生成“每次只改一个变量”的实验队列。'); }},
+  {p:64, run:function(){ addLog('A3','lt-a3','实验设计：主图、出价、优惠券三组单变量 A/B，预先定义 CTR/CVR/ACOS、样本量与判定窗口。'); setNode('a3','done'); }},
+  {p:72, run:function(){ setNode('a4','active'); addLog('A4','lt-a4','拆解竞品 A+ 模块顺序：痛点对比→使用场景→尺寸容量→清洁与配件；生成重组脚本与素材初稿。'); }},
+  {p:80, run:function(){ addLog('A4','lt-a4','提示版权与产品一致性校验；图片素材须来自授权来源或自制，禁止盗用竞品图片。'); setNode('a4','done'); }},
+  {p:90, run:function(){ addLog('VALID','lt-ok','验证闭环：历史回溯方案 + 单变量对照设计 + 3 位运营盲评评分卡；记录样本量、窗口与局限性。'); }},
+  {p:100,run:function(){ addLog('DONE','lt-ok','流水线演示完成。点击各 Agent 卡片查看输入/动作/产出/人工把关细节。'); }}
+];
+async function runPipeline(){
+  var myId = ++runId;
+  runBtn.disabled = true;
+  runBtn.querySelector('span').textContent = '演示运行中…';
+  consoleBody.innerHTML = '';
+  ['a1','a2','a3','a4'].forEach(function(k){setNode(k,'idle');});
+  progressFill.style.width = '0%';
+  for(var i=0;i<SCRIPT.length;i++){
+    if(myId!==runId) return;
+    await sleep(i===0?500:1050);
+    if(myId!==runId) return;
+    SCRIPT[i].run();
+    progressFill.style.width = SCRIPT[i].p + '%';
+  }
+  runBtn.disabled = false;
+  runBtn.querySelector('span').textContent = '重新运行演示';
+}
+runBtn.addEventListener('click',runPipeline);
+document.getElementById('heroRunBtn').addEventListener('click',function(){
+  document.getElementById('agents').scrollIntoView({behavior:'smooth'});
+  setTimeout(runPipeline,650);
+});
+
+/* ============ 散点图（演示分布） ============ */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var rnd = mulberry32(20261214);
+var points = [];
+/* 构造符合：中位评论约1275、7个点<300、价格集中 8-26 的演示样本 */
+var lowCount = 7;
+for(var i=0;i<30;i++){
+  var price, reviews;
+  if(i<lowCount){
+    reviews = Math.round(60 + rnd()*220);
+    price = 11 + rnd()*11;
+  }else{
+    reviews = Math.round(320 + Math.pow(rnd(),1.6)*4200);
+    if(i===8) reviews = 1275;
+    price = 8.5 + rnd()*17;
+  }
+  points.push([+price.toFixed(2), reviews]);
+}
+var scatter = echarts.init(document.getElementById('scatterChart'),null,{renderer:'canvas'});
+scatter.setOption({
+  grid:{left:58,right:24,top:34,bottom:48},
+  tooltip:{
+    backgroundColor:'rgba(7,11,24,.94)',borderColor:'rgba(103,232,249,.3)',textStyle:{color:'#e2e8f0',fontSize:12},
+    formatter:function(p){return '价格 $'+p.value[0]+'<br/>评论数 '+p.value[1];}
+  },
+  xAxis:{
+    name:'价格 ($)',nameLocation:'middle',nameGap:30,nameTextStyle:{color:'#94a3b8',fontSize:12},
+    axisLabel:{color:'#7c8aa5'},axisLine:{lineStyle:{color:'rgba(148,163,184,.3)'}},
+    splitLine:{lineStyle:{color:'rgba(148,163,184,.08)'}}
+  },
+  yAxis:{
+    type:'log',name:'评论数（对数轴）',nameTextStyle:{color:'#94a3b8',fontSize:12},
+    axisLabel:{color:'#7c8aa5'},axisLine:{lineStyle:{color:'rgba(148,163,184,.3)'}},
+    splitLine:{lineStyle:{color:'rgba(148,163,184,.08)'}}
+  },
+  series:[{
+    type:'scatter',data:points,symbolSize:function(d){return d[1]<300?13:9;},
+    itemStyle:{
+      color:function(p){return p.value[1]<300?'#f472b6':'#22d3ee';},
+      shadowBlur:12,shadowColor:'rgba(34,211,238,.4)',opacity:.85
+    },
+    markArea:{
+      silent:true,
+      itemStyle:{color:'rgba(52,211,153,.07)',borderColor:'rgba(52,211,153,.25)',borderWidth:1},
+      label:{color:'#6ee7b7',fontSize:11,position:'insideTop'},
+      data:[[{name:'机会区间：$12.99–19.99 且评论<300',xAxis:12.99,yAxis:50},{xAxis:19.99,yAxis:300}]]
+    },
+    markLine:{
+      silent:true,symbol:'none',
+      lineStyle:{type:'dashed',color:'rgba(251,191,36,.5)'},
+      label:{color:'#fcd34d',fontSize:11,formatter:'评论 300 阈值'},
+      data:[{yAxis:300}]
+    }
+  }]
+});
+window.addEventListener('resize',function(){scatter.resize();});
+
+/* ============ 单位经济计算器 + 瀑布图 ============ */
+var ids = ['Price','Cost','Freight','Fba','Ad','Other','Fee'];
+var state = {Price:15.99,Cost:0.96,Freight:0.85,Fba:3.80,Ad:3.20,Other:0.45,Fee:15};
+var fmt = function(x){return '$'+x.toFixed(2);};
+var waterfall = echarts.init(document.getElementById('waterfall'),null,{renderer:'canvas'});
+function calc(){
+  var commission = state.Price*state.Fee/100;
+  var costs = [
+    {name:'采购',v:state.Cost},
+    {name:'头程',v:state.Freight},
+    {name:'FBA',v:state.Fba},
+    {name:'佣金',v:commission},
+    {name:'广告',v:state.Ad},
+    {name:'退货其他',v:state.Other}
+  ];
+  var totalCost = costs.reduce(function(s,c){return s+c.v;},0);
+  var profit = state.Price-totalCost;
+  var margin = profit/state.Price*100;
+  var be = totalCost/(1-state.Fee/100); /* 佣金随售价变化：P = 固定成本 + fee%*P */
+  var op = document.getElementById('outProfit');
+  op.textContent = fmt(profit);
+  op.className = 'v num '+(profit>=0?'profit-pos':'profit-neg');
+  var om = document.getElementById('outMargin');
+  om.textContent = margin.toFixed(1)+'%';
+  om.className = 'v num '+(margin>=0?'profit-pos':'profit-neg');
+  document.getElementById('outBe').textContent = fmt(be);
+
+  /* 瀑布：占位透明柱 + 实际柱 */
+  var cats = ['售价'].concat(costs.map(function(c){return '-'+c.name;})).concat(['毛利']);
+  var placeholder=[], positives=[], negatives=[];
+  var cum = state.Price;
+  /* 售价柱 */
+  placeholder.push(0); positives.push(+state.Price.toFixed(2)); negatives.push('-');
+  costs.forEach(function(c){
+    var start = cum-c.v;
+    placeholder.push(+Math.max(start,0).toFixed(2));
+    negatives.push(+c.v.toFixed(2)); positives.push('-');
+    cum = start;
+  });
+  /* 毛利柱 */
+  if(profit>=0){
+    placeholder.push(0); positives.push(+profit.toFixed(2)); negatives.push('-');
+  }else{
+    placeholder.push(+state.Price.toFixed(2)); positives.push('-'); negatives.push(+Math.abs(profit).toFixed(2));
+  }
+  waterfall.setOption({
+    grid:{left:52,right:16,top:24,bottom:40},
+    tooltip:{
+      trigger:'axis',axisPointer:{type:'shadow'},
+      backgroundColor:'rgba(7,11,24,.94)',borderColor:'rgba(103,232,249,.3)',textStyle:{color:'#e2e8f0',fontSize:12},
+      formatter:function(ps){
+        var i = ps[0].dataIndex;
+        if(i===0) return '售价 '+fmt(state.Price);
+        if(i===cats.length-1) return '毛利 '+fmt(profit);
+        var c = costs[i-1];
+        return c.name+' '+fmt(c.v);
+      }
+    },
+    xAxis:{type:'category',data:cats,axisLabel:{color:'#94a3b8',fontSize:10.5,interval:0,rotate:24},axisLine:{lineStyle:{color:'rgba(148,163,184,.3)'}}},
+    yAxis:{type:'value',axisLabel:{color:'#7c8aa5',formatter:'${value}'},splitLine:{lineStyle:{color:'rgba(148,163,184,.08)'}}},
+    series:[
+      {type:'bar',stack:'wf',itemStyle:{color:'transparent'},data:placeholder,silent:true},
+      {type:'bar',stack:'wf',name:'正向',data:positives,itemStyle:{color:'#34d399',borderRadius:[4,4,0,0]},barWidth:'52%',
+       label:{show:true,position:'top',color:'#6ee7b7',fontSize:10.5,formatter:function(p){return p.value==='-'?'':('$'+p.value);}}},
+      {type:'bar',stack:'wf',name:'成本',data:negatives,itemStyle:{color:'#fb7185',borderRadius:[0,0,4,4]},
+       label:{show:true,position:'bottom',color:'#fda4af',fontSize:10.5,formatter:function(p){return p.value==='-'?'':('-$'+p.value);}}}
+    ]
+  },true);
+}
+ids.forEach(function(key){
+  var rg = document.getElementById('rg'+key);
+  var lb = document.getElementById('lb'+key);
+  rg.addEventListener('input',function(){
+    state[key] = parseFloat(rg.value);
+    if(key==='Fee') lb.textContent = state.Fee.toFixed(1)+'%';
+    else lb.textContent = fmt(state[key]);
+    calc();
+  });
+});
+calc();
+window.addEventListener('resize',function(){waterfall.resize();});
+
+})();
+</script>
+</body>
+</html>
