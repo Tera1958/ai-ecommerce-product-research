@@ -6,6 +6,7 @@
 - 数据采集时间：2026 年 11 月（单页截面数据）
 - 报告定稿：见 [`report/`](report/)（PDF / Word）与 Markdown 版 [`docs/report.md`](docs/report.md)
 - 答辩 PPT：[飞书幻灯片](https://feishu.doubao.com/slides/Y8XEsoOKolszxldYLNtcsDsVnrc)（链接可能需要访问权限）
+- 交互页面：[宠物碗出海 · AI Agent 工作流全景](html/pet-agent-workflow.html)（独立单页，需联网加载 CDN）
 
 ## 一句话结论
 
@@ -35,6 +36,8 @@
 │   ├── report.md             报告 Markdown 版
 │   ├── prompts.md            AI Prompt 记录（按研究阶段整理）
 │   └── images/               Markdown 报告中的 13 张图片
+├── html/
+│   └── pet-agent-workflow.html  交互可视化：AI Agent 工作流全景（另一讨论生成的独立页面）
 └── report/
     ├── *.pdf                 报告 PDF（含自动目录，25 页）
     └── *.docx                报告 Word 定稿
@@ -48,6 +51,10 @@
 4. **机会收敛**：用价格 × 评论分布与低评论高价位商品数量判断进入机会，提出差异化方向与风险。
 5. **供应链匹配**：1688 搜索“宠物嗅闻垫”得到 45 个供应商，深核尚全优、创实纺织两家的 MOQ、价格、履约与定制能力。
 6. **边界与未来链路**：说明数据局限、不能回答的问题，以及开店后再接入广告 / 流量 / 盈利数据的 Agent 全链路设想。
+
+## 交互页面
+
+[`html/pet-agent-workflow.html`](html/pet-agent-workflow.html) 是在另一个讨论中生成的单页可视化《宠物碗出海 · AI Agent 工作流全景》，用 Tailwind + ECharts 展示场景设定、数据层、Agent 流水线、选品漏斗与交互测算等模块。它是独立前端页面（样式与图表库走公网 CDN，需联网打开）；其中经济模型、策略验证等模块属于交互演示，**不代表**本报告基于真实开店数据得到的结论。本项目的数据口径与结论以 [`docs/report.md`](docs/report.md) 和 `report/` 定稿为准。
 
 ## 如何复现
 
