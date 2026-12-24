@@ -5,7 +5,7 @@
 - 作者：黄欣芸（2024020296），国际经济与贸易
 - 数据采集时间：2026 年 11 月（单页截面数据）
 - 报告定稿：见 [`report/`](report/)（PDF / Word）与 Markdown 版 [`docs/report.md`](docs/report.md)
-- 答辩 PPT：[飞书幻灯片](https://feishu.doubao.com/slides/Y8XEsoOKolszxldYLNtcsDsVnrc)（链接可能需要访问权限）
+- 答辩 PPT：最终版文件 [`slides/用Agent做亚马逊宠物用品选品.pptx`](slides/用Agent做亚马逊宠物用品选品.pptx)（12 页）；另有[飞书在线版](https://feishu.doubao.com/slides/Y8XEsoOKolszxldYLNtcsDsVnrc)（链接可能需要访问权限）
 - 交互页面：[宠物碗出海 · AI Agent 工作流全景](html/pet-agent-workflow.html)（独立单页，需联网加载 CDN）｜[在线演示](https://tera1958.github.io/ai-ecommerce-product-research/html/pet-agent-workflow.html)
 
 ## 一句话结论
@@ -29,6 +29,8 @@
 │   ├── make_charts.py        三张统计图表的绘图脚本
 │   └── chart1~3.png          赛道对比、机会散点、Agent 流程
 ├── screenshots/              采集过程的真实页面截图（10 张，含图注来源）
+├── slides/
+│   └── 用Agent做亚马逊宠物用品选品.pptx  答辩 PPT 最终版（12 页）
 ├── src/
 │   ├── fetch_amazon_suggestions.py  复现亚马逊搜索补全接口的小脚本
 │   └── docx_to_markdown.py    Word 报告转 Markdown（含图片抽取）
